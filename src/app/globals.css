@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html,
+body {
+  background-color: #fafaf8;
+  color: #141517;
+}
+
+/* Tactile Architectural Surfaces */
+.surface-paper {
+  background-color: #fafaf8;
+}
+
+.surface-concrete {
+  background-color: #f2f2ee;
+}
+
+.hairline-underline {
+  position: relative;
+}
+.hairline-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.38s var(--ease-weighted);
+}
+.hairline-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Custom Precision Range Sliders (Square Industrial Detent Thumb) */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #c8c8c0;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  background-color: #141517;
+  height: 14px;
+  width: 10px;
+  border-radius: 1px;
+  border: 1px solid #fafaf8;
+  transition: background-color 0.2s var(--ease-weighted), transform 0.2s var(--ease-weighted);
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  background-color: #0d47a1;
+  transform: scaleY(1.15);
+}
+
+/* Weighted Opacity Entry (never transforms fixed descendants) */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-animate {
+  animation: pageFadeIn 0.36s var(--ease-weighted);
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.animate-stage-in {
+  animation: stageIn 320ms var(--ease-weighted) both;
+}
+
+/* Ensure clean open zeros (no slash or dot inside 0) across all typography */
+body,
+code,
+kbd,
+pre,
+samp,
+.font-mono {
+  font-feature-settings: 'zero' 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-animate,
+  .animate-stage-in,
+  .hairline-underline::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,53 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lansub-digital-twin-web
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      NEXT_TELEMETRY_DISABLED: "1"
+      BRIEFING_TO_EMAIL: ${BRIEFING_TO_EMAIL:-info@lansub.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-info@lansub.com}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Optional TimescaleDB + pgvector database for live IIoT ingestion (`docker compose --profile full up`)
+  db:
+    image: timescale/timescaledb-ha:pg16
+    container_name: lansub-timescaledb
+    profiles:
+      - full
+    environment:
+      POSTGRES_DB: lansub_twin
+      POSTGRES_USER: lansub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lansub_local_dev_pw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - lansub_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lansub -d lansub_twin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lansub_pgdata:
